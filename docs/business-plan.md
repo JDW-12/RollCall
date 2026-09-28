@@ -57,6 +57,13 @@ No subscriptions. Golf apps show the ceiling: 18Birdies at about $100 a year, Ar
 
 ## Unit economics per crew per month (assumptions)
 
+> **Correction, 28 September 2026.** The table below is wrong in three ways:
+> - The Stripe row counts 32 payments at 20p when there are 40.
+> - It leaves out VAT on our fee.
+> - It leaves out Stripe Connect's charges for Express accounts: £2 per active organiser account, plus fees on payouts.
+>
+> Done properly, the built 2.5% + 20p fee loses about £2.63 per crew per month. The fix is Standard accounts with Stripe's fee passed on, plus a flat 20p Roll Call fee. That makes about £4 per crew per month (24 payments). See `docs/todo.md` (Money) and the plan page's Money tab for the working.
+
 | Line | Football crew | Padel four |
 |---|---|---|
 | Sessions per month | 4 | 4 |

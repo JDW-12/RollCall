@@ -38,6 +38,24 @@ Found in the 24 September audit. Most are small.
 - [ ] **Race weekend and padel crews get a football League tab** (goals, assists, fixtures) because their sport config carries a governing-body link. Show League only for football.
 - [ ] **The race-weekend predictor locks at the session start** (watch-party time), not lights out, and its F1 grid is hard-coded.
 
+### Money
+
+- [ ] **The card payment fee loses money on every crew.** Checked 28 September. On a £9 share:
+  - the built 2.5% + 20p fee is 42.5p, or 35.4p after VAT
+  - Stripe's card fee, which we pay on destination charges, is 34.1p
+  - that leaves 1.3p per payment, about 31p a month for a crew making 24 payments
+  - Stripe Connect on Express accounts then costs about £2.94 per organiser a month (£2 per active account, 0.25% of payouts, a fee per payout)
+  - net: about −£2.63 per crew per month
+
+  Fix:
+  - switch organisers to Standard accounts with direct charges, so Stripe bills the organiser's account and charges the platform nothing
+  - add Stripe's fee to the member's price so the share still arrives whole
+  - take a flat 20p Roll Call fee per payment: 16.7p after VAT, about £4 per crew per month
+  - confirm both fee rules with Stripe UK first
+
+  This changes `src/lib/actions/stripe.ts` (account type, charge type) and `src/domain/fees.ts`.
+- [ ] Register for VAT voluntarily now, so VAT on supplier invoices can be claimed back. Registration is compulsory above £90,000 turnover anyway.
+
 ### Reliability
 
 - [ ] **Run migrations at deploy, not on every cold start.** Two instances starting together can both try the same migration. A failed start is cached and breaks that instance until it's recycled. Also clear the cached connection on failure.
