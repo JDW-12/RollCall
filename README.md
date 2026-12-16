@@ -84,6 +84,8 @@ e2e/            Playwright
 
 ## Docs
 
+New to the project (person or AI)? Start with [docs/idea-pack.md](docs/idea-pack.md).
+
 - [Product spec](docs/product-spec.md)
 - [Architecture](docs/architecture.md)
 - [Design system](docs/design-system.md)
@@ -92,6 +94,7 @@ e2e/            Playwright
 - [Legal and compliance](docs/legal-and-compliance.md) (not legal advice)
 - [Roadmap](docs/roadmap.md)
 - [To do](docs/todo.md)
+- [Business plan and idea pack](docs/idea-pack.md): the single handover document, start here
 
 ## What v1 deliberately does not do
 
