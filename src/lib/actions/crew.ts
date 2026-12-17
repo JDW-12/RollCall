@@ -1,6 +1,6 @@
 "use server";
 
-import { and, eq, isNull } from "drizzle-orm";
+import { and, eq } from "drizzle-orm";
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
@@ -167,14 +167,6 @@ export async function updateRatings(_prev: ActionState, fd: FormData): Promise<A
     revalidatePath(`/crew/${crew.slug}`, "layout");
     return { ok: true, message: `Saved. ${cats.length} things to vote on after every ${sportOf(crew.sport).noun}.` };
   });
-}
-
-/** Crews created before calendar feeds existed get a token the first time settings is opened. */
-export async function ensureCalendarToken(crewId: string): Promise<string> {
-  const db = await getDb();
-  const token = newToken();
-  await db.update(schema.crews).set({ calendarToken: token }).where(and(eq(schema.crews.id, crewId), isNull(schema.crews.calendarToken)));
-  return (await db.select({ t: schema.crews.calendarToken }).from(schema.crews).where(eq(schema.crews.id, crewId)).limit(1))[0]?.t ?? token;
 }
 
 export async function rotateInvite(fd: FormData): Promise<void> {
