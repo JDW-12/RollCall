@@ -4,7 +4,7 @@ import type Stripe from "stripe";
 import { getDb, schema } from "@/db/client";
 import { newId } from "@/lib/ids";
 import { stripe, stripeConfigured } from "@/lib/stripe";
-import { refreshStripe } from "@/lib/actions/stripe";
+import { refreshStripe } from "@/lib/stripe-refresh";
 
 /**
  * Stripe webhook. Records a card payment in the crew ledger exactly once (unique external ref),

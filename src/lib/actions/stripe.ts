@@ -9,6 +9,7 @@ import { appUrl } from "@/lib/env";
 import { feeConfig, stripe, stripeConfigured } from "@/lib/stripe";
 import { cardTotal } from "@/domain/fees";
 import { getCrewLedger } from "@/lib/queries";
+import { refreshStripe } from "@/lib/stripe-refresh";
 import { act, str, uiError, type ActionState } from "./shared";
 
 /** Organiser: create (or resume) the crew's Express account and go to Stripe's hosted onboarding. */
@@ -44,20 +45,6 @@ export async function connectStripe(_prev: ActionState, fd: FormData): Promise<A
   });
   if (r.error) return r;
   redirect(target);
-}
-
-/** Pull the latest account status from Stripe. Called on return from onboarding and from a button. */
-export async function refreshStripe(crewId: string): Promise<void> {
-  if (!stripeConfigured()) return;
-  const db = await getDb();
-  const crew = (await db.select().from(schema.crews).where(eq(schema.crews.id, crewId)).limit(1))[0];
-  if (!crew?.stripeAccountId) return;
-  try {
-    const account = await stripe().accounts.retrieve(crew.stripeAccountId);
-    await db.update(schema.crews).set({ stripeChargesEnabled: !!account.charges_enabled }).where(eq(schema.crews.id, crew.id));
-  } catch (e) {
-    console.error("stripe refresh failed", e);
-  }
 }
 
 export async function refreshStripeAction(fd: FormData): Promise<void> {
