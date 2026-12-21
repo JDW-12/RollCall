@@ -1,9 +1,11 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState, useTransition } from "react";
 import type { HoleGeo } from "@/domain/course-geo";
 import { distance, greenDistances, toYards, type LatLon } from "@/domain/geo";
+import { liveRoundAdvance } from "@/domain/live-round";
 import { stablefordPoints, type Hole } from "@/domain/stableford";
 import { fmtToPar } from "@/lib/format";
 import { saveHoleScore } from "@/lib/actions/games";
@@ -46,6 +48,7 @@ export function LiveRound({ sessionId, backHref, courseName, holes, strokes: ini
   const [target, setTarget] = useState<LatLon | null>(null);
   const [saved, setSaved] = useState<string | null>(null);
   const [pending, start] = useTransition();
+  const router = useRouter();
 
   const hole = holes[idx];
   const hg = useMemo(() => geo?.find((g) => g.number === hole.number) ?? null, [geo, hole.number]);
@@ -122,14 +125,26 @@ export function LiveRound({ sessionId, backHref, courseName, holes, strokes: ini
     [holes.length],
   );
 
-  const save = (value: number | null, next = false) => {
+  const save = (value: number | null, after?: "next" | "finish") => {
     const at = idx;
     setStrokes((s) => s.map((x, i) => (i === at ? value : x)));
     start(async () => {
       const r = await saveHoleScore(sessionId, at, value);
       setSaved(r.error ?? "Saved");
-      if (!r.error && next && at < holes.length - 1) go(at + 1);
+      // Only leave the hole once the save lands, so a failed save keeps the
+      // player here with the error showing instead of losing the score.
+      if (r.error) return;
+      if (after === "next" && at < holes.length - 1) go(at + 1);
+      if (after === "finish") router.push(backHref);
     });
+  };
+
+  const advance = liveRoundAdvance(score, idx, holes.length, hole.par);
+  const onAdvance = () => {
+    if (advance.kind === "save-par-next") save(hole.par, "next");
+    else if (advance.kind === "save-par-finish") save(hole.par, "finish");
+    else if (advance.kind === "next") go(idx + 1);
+    else router.push(backHref);
   };
 
   const yards = (m: number | null | undefined) => (m === null || m === undefined ? "–" : String(toYards(m)));
@@ -232,10 +247,10 @@ export function LiveRound({ sessionId, backHref, courseName, holes, strokes: ini
             <button
               type="button"
               disabled={pending}
-              onClick={() => (score === null ? save(hole.par, true) : idx < holes.length - 1 ? go(idx + 1) : undefined)}
+              onClick={onAdvance}
               className="press min-h-12 px-4 rounded-md bg-pitch text-pitch-ink font-bold disabled:opacity-60"
             >
-              {score === null ? `Par ${hole.par}, next` : idx < holes.length - 1 ? "Next hole" : "Last hole done"}
+              {advance.label}
             </button>
             <span className="text-[11px] text-ink-3 h-3.5">{pending ? "Saving…" : saved}</span>
           </div>
