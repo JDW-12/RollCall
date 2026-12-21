@@ -159,3 +159,12 @@ export function isSportKey(v: string): v is SportKey {
 export function sportOf(key: string): SportDef {
   return isSportKey(key) ? SPORTS[key] : SPORTS.football;
 }
+
+/**
+ * Only football crews play in a league with a shared table. Other sports have
+ * finders (venues, clubs, box leagues) but no League tab or league settings;
+ * gating on finders gave padel and race crews a football League tab.
+ */
+export function hasLeague(key: string): boolean {
+  return key === "football";
+}

@@ -2,7 +2,7 @@ import { appUrl } from "@/lib/env";
 import type { Metadata } from "next";
 import { requireCrewPage } from "@/lib/access";
 import { listCompetitions, listMembers } from "@/lib/queries";
-import { SPORTS, sportOf } from "@/domain/sports";
+import { SPORTS, hasLeague, sportOf } from "@/domain/sports";
 import { CrewBand, CrewShell } from "@/components/shell";
 import { Avatar } from "@/components/avatar";
 import { ShareButtons } from "@/components/share";
@@ -142,7 +142,7 @@ export default async function SettingsPage({ params, searchParams }: { params: P
 
       <CalendarBlock crew={crew} appUrl={await appUrl()} />
 
-      {isOrganiser && sport.finders.length ? <LeagueSettings crew={crew} competitions={competitions} sport={sport} /> : null}
+      {isOrganiser && hasLeague(crew.sport) ? <LeagueSettings crew={crew} competitions={competitions} sport={sport} /> : null}
 
       {isOrganiser ? <StripeConnectPanel crew={crew} /> : null}
 
