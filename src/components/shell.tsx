@@ -1,7 +1,7 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 import type { Crew, User } from "@/db/schema";
-import { sportOf } from "@/domain/sports";
+import { hasLeague, sportOf } from "@/domain/sports";
 import { Avatar } from "./avatar";
 import { cls } from "./ui";
 import { Wordmark } from "./logo";
@@ -16,7 +16,7 @@ const baseTabs = [
   { key: "settings", label: "Crew", Icon: IconPeople },
 ];
 
-/** Sports played against another club get a League tab; a gym crew has nothing to put in it. */
+/** Only football crews get a League tab; other sports have finders but no league table. */
 function tabsFor(sportKey: string) {
   // Golf: the table is a Stableford leaderboard ("Board"), and play mode (GPS yardages, live scoring)
   // gets its own tab in League's place, so it's one tap from anywhere on the course.
@@ -25,7 +25,7 @@ function tabsFor(sportKey: string) {
     return [...golf.slice(0, 2), { key: "play", label: "Play", Icon: IconGolf }, ...golf.slice(2)];
   }
   const base = baseTabs;
-  if (!sportOf(sportKey).finders.length) return base;
+  if (!hasLeague(sportKey)) return base;
   return [...base.slice(0, 3), { key: "league", label: "League", Icon: IconFlag }, ...base.slice(3)];
 }
 
